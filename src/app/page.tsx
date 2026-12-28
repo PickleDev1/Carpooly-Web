@@ -92,7 +92,7 @@ export default function HomePage() {
           <div className="space-y-8">
             <div className="inline-flex items-center gap-2 bg-green-100 text-green-800 px-4 py-2 rounded-full text-sm font-medium">
               <Star className="w-4 h-4" />
-              Trusted by 1000+ families
+              Free to use
             </div>
 
             <h1 className="text-4xl lg:text-6xl font-bold text-gray-900 leading-tight">
@@ -199,7 +199,7 @@ export default function HomePage() {
               Why choose CarPooly?
             </h2>
             <p className="text-xl text-gray-600 mb-8">
-              Join the carpooling revolution and experience the benefits that thousands of users already enjoy.
+              Less driving, lower costs, and one shared schedule for everyone in the carpool.
             </p>
             
             <div className="space-y-4">

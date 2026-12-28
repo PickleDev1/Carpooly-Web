@@ -212,11 +212,6 @@ export default function RootLayout({
                 "priceCurrency": "USD",
                 "description": "Free to use"
               },
-              "aggregateRating": {
-                "@type": "AggregateRating",
-                "ratingValue": "4.8",
-                "ratingCount": "50"
-              },
               "author": {
                 "@type": "Organization",
                 "name": "Carpooly"

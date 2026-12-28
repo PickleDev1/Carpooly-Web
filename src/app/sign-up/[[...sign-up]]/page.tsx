@@ -62,9 +62,11 @@ export default function SignUpPage() {
   }, [isSignedIn, user?.id, isLoaded, redirectUrl, router, getToken]);
 
   return (
-    <SignUp 
-      afterSignUpUrl={redirectUrl || "/onboarding"}
-      redirectUrl={redirectUrl || "/onboarding"}
-    />
+    <div className="flex justify-center py-8">
+      <SignUp
+        signInUrl="/sign-in"
+        fallbackRedirectUrl={redirectUrl || "/onboarding"}
+      />
+    </div>
   );
 }

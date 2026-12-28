@@ -62,7 +62,7 @@ export function DesktopFooter() {
               </div>
             </div>
             <p className="text-gray-300 mb-8 leading-relaxed text-base">
-              Making carpooling simple, safe, and sustainable. Join thousands of families who are saving money and helping the environment.
+              Making carpooling simple, safe, and sustainable. Built to help families save money and cut down on car trips.
             </p>
             
             {/* Contact Info */}
@@ -198,7 +198,7 @@ export function DesktopFooter() {
             </div>
             
             <div className="flex items-center gap-6 text-sm text-gray-400">
-              <Link href="/privacy" className="hover:text-white transition-colors">
+              <Link href="/privacy-policy" className="hover:text-white transition-colors">
                 Privacy
               </Link>
               <Link href="/terms" className="hover:text-white transition-colors">
