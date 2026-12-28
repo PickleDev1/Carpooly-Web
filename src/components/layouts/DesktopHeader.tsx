@@ -84,7 +84,7 @@ export function DesktopHeader() {
               />
             </div>
             <span className={`font-bold text-xl transition-colors ${
-              isScrolled ? 'text-gray-900' : 'text-white'
+              'text-gray-900'
             }`}>
               CarPooly
             </span>
@@ -103,9 +103,7 @@ export function DesktopHeader() {
                     className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                       isActive
                         ? 'bg-primary text-primary-foreground shadow-sm'
-                        : isScrolled
-                        ? 'text-gray-700 hover:text-primary hover:bg-primary/10'
-                        : 'text-white/90 hover:text-white hover:bg-white/10'
+                        : 'text-gray-700 hover:text-primary hover:bg-primary/10'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -123,22 +121,20 @@ export function DesktopHeader() {
                 <button 
                   onClick={() => setShowDropdown(!showDropdown)}
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 ${
-                    isScrolled 
-                      ? 'hover:bg-gray-100' 
-                      : 'hover:bg-white/10'
+                    'hover:bg-gray-100'
                   }`}
                 >
                   <div className="w-8 h-8 bg-gradient-to-br from-primary to-primary/80 rounded-full flex items-center justify-center text-white font-medium text-sm shadow-sm">
                     {user.firstName?.[0] || user.emailAddresses[0]?.emailAddress?.[0]?.toUpperCase() || 'U'}
                   </div>
                   <span className={`hidden sm:block font-medium ${
-                    isScrolled ? 'text-gray-900' : 'text-white'
+                    'text-gray-900'
                   }`}>
                     {user.firstName || 'User'}
                   </span>
                   <ChevronDown className={`w-4 h-4 transition-transform ${
                     showDropdown ? 'rotate-180' : ''
-                  } ${isScrolled ? 'text-gray-600' : 'text-white/80'}`} />
+                  } ${'text-gray-600'}`} />
                 </button>
 
                 {showDropdown && (
@@ -195,7 +191,7 @@ export function DesktopHeader() {
               <div className="flex items-center gap-3">
                 <SignInButton mode="modal">
                   <button className={`btn-ghost ${
-                    isScrolled ? 'text-gray-700' : 'text-white'
+                    'text-gray-700'
                   }`}>
                     Sign in
                   </button>

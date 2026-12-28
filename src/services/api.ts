@@ -16,19 +16,11 @@ export const useApi = () => {
         'X-User-Timezone': Intl.DateTimeFormat().resolvedOptions().timeZone,
       }
       
-      // Wait for Clerk to load
-      if (!isLoaded) {
-        console.log('⏳ Waiting for Clerk to load...')
-        // Return base headers without auth for now
-        return baseHeaders
-      }
-      
-      // Check if user is signed in
-      if (!isSignedIn) {
-        console.log('❌ User is not signed in')
+      if (isLoaded && !isSignedIn) {
         throw new Error('User is not signed in')
       }
-      
+
+      // Resolves once Clerk has loaded, so early callers still get a token
       const token = await getToken()
       console.log('🔐 API Service: Token retrieved:', token ? 'Token exists' : 'No token')
       console.log('🔐 API Service: Token length:', token ? token.length : 0)
@@ -230,8 +222,9 @@ export const useApi = () => {
           return mockService.getRideHistory()
         }
         const headers = await getHeaders()
-        const response = await fetch(`${API_URL}/api/ride-history`, { headers })
-        return response.json()
+        const response = await fetch(`${API_URL}/api/rides/completed?limit=50`, { headers })
+        if (!response.ok) throw new Error('Failed to load ride history')
+        return (await response.json()) || []
       },
 
       /**
@@ -999,7 +992,6 @@ export const useApi = () => {
           headers
         });
         if (!response.ok) throw new Error('Failed to remove participant by ID');
-        return response.json();
       },
 
       async addCarpoolParticipantById(rideId: string, userId: string) {
@@ -1576,8 +1568,6 @@ export const useApi = () => {
           if (!response.ok) {
             throw new Error('Failed to update user with Clerk data');
           }
-
-          return response.json();
         } catch (error) {
           console.error('Update user with Clerk data error:', error);
           throw error;

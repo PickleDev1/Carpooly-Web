@@ -1,87 +1,80 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
+import { useUser } from '@clerk/nextjs'
+import { format } from 'date-fns'
 import { useApi } from '@/services/api'
 
-interface RideHistory {
-  carpool_name: string
-  date: string
-  time: string
-  destination_address: string
-  destination_lat?: number
-  destination_lng?: number
+interface HistoryRow {
+  id: string
+  carpoolName: string
+  destination: string
+  startTime: string
   passengers: number
-  user_id?: string
 }
 
-export default function HistoryPage() {
-  const [completedRides, setCompletedRides] = useState<RideHistory[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+export default function RideHistoryPage() {
+  const { user } = useUser()
   const api = useApi()
-  const fetchedRef = useRef(false)
+  const [rides, setRides] = useState<HistoryRow[] | null>(null)
+  const [error, setError] = useState(false)
 
   useEffect(() => {
-    if (fetchedRef.current) return
-    
-    const fetchHistory = async () => {
-      try {
-        setIsLoading(true)
-        const data = await api.getRideHistory()
-        setCompletedRides(data)
-      } catch (err) {
-        setError('Failed to load ride history')
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    fetchHistory()
-    fetchedRef.current = true
-  }, [api])
-
-  if (isLoading) {
-    return <div>Loading...</div>
-  }
-
-  if (error) {
-    return <div className="text-red-500">{error}</div>
-  }
+    if (!user?.id) return
+    let active = true
+    Promise.all([api.getRideHistory(), api.getCarpools(user.id)])
+      .then(([completed, carpools]) => {
+        if (!active) return
+        const byId = new Map((Array.isArray(carpools) ? carpools : []).map((carpool: any) => [carpool.id, carpool]))
+        setRides(completed.map((ride: any) => {
+          const carpool: any = byId.get(ride.carpool_id)
+          return {
+            id: ride.id,
+            carpoolName: carpool?.carpool_name || 'Former carpool',
+            destination: carpool?.destination_address || '',
+            startTime: ride.start_time,
+            passengers: ride.participants?.length || 0,
+          }
+        }))
+      })
+      .catch(() => active && setError(true))
+    return () => { active = false }
+  }, [api, user?.id])
 
   return (
     <div>
       <h1 className="text-3xl font-bold mb-6">Ride History</h1>
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-6">
-          {completedRides.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Carpool</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Destination</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Passengers</th>
+      <div className="bg-white rounded-lg shadow p-6">
+        {error ? (
+          <p className="text-red-600">Your ride history could not be loaded. Please refresh the page.</p>
+        ) : !rides ? (
+          <p className="text-gray-500">Loading...</p>
+        ) : rides.length === 0 ? (
+          <p className="text-gray-500">No completed rides yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200 text-left">
+              <thead>
+                <tr className="text-sm text-gray-500">
+                  <th className="px-4 py-3 font-medium">Carpool</th>
+                  <th className="px-4 py-3 font-medium">Date</th>
+                  <th className="px-4 py-3 font-medium">Destination</th>
+                  <th className="px-4 py-3 font-medium">People</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {rides.map((ride) => (
+                  <tr key={ride.id}>
+                    <td className="px-4 py-3">{ride.carpoolName}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">{format(new Date(ride.startTime), 'MMM d, yyyy h:mm a')}</td>
+                    <td className="px-4 py-3">{ride.destination}</td>
+                    <td className="px-4 py-3">{ride.passengers}</td>
                   </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {completedRides.map((ride, index) => (
-                    <tr key={index}>
-                      <td className="px-6 py-4 whitespace-nowrap">{ride.carpool_name}</td>
-                      <td className="px-6 py-4 whitespace-nowrap">{ride.date}</td>
-                      <td className="px-6 py-4 whitespace-nowrap">{ride.time}</td>
-                      <td className="px-6 py-4 whitespace-nowrap">{ride.destination_address}</td>
-                      <td className="px-6 py-4 whitespace-nowrap">{ride.passengers}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="text-gray-500">No completed rides yet.</p>
-          )}
-        </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   )

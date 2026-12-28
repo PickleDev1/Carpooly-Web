@@ -9,8 +9,6 @@ import { useApi } from '@/services/api'
 import { TrashIcon, CalendarIcon, CalendarDaysIcon } from '@heroicons/react/24/outline'
 import { format, parseISO, isAfter, isEqual } from 'date-fns';
 import { CarpoolDestination } from '@/components/CarpoolDestination'
-import { useMatchingService } from '@/services/matching'
-import { calculateNextRide, formatNextRide } from '@/utils/nextRideCalculator'
 
 import {
   Table,
@@ -49,7 +47,6 @@ export function CarpoolList() {
   const { uuid, loading: uuidLoading, error: uuidError } = useUserUuid()
   const { carpools, deleteCarpool } = useCarpools()
   const api = useApi()
-  const matching = useMatchingService()
 
   const [inviteModalOpen, setInviteModalOpen] = useState(false)
   const router = useRouter()
@@ -58,10 +55,6 @@ export function CarpoolList() {
   const [ridesMap, setRidesMap] = useState<Record<string, any[]>>({});
   const [schedulesMap, setSchedulesMap] = useState<Record<string, any>>({});
   const [loadingRides, setLoadingRides] = useState(false);
-  const [userPreferences, setUserPreferences] = useState<{
-    arrival_time?: string;
-    commute_days?: string[];
-  } | null>(null);
 
   useEffect(() => {
     async function fetchMembersDetailsRidesAndSchedules() {
@@ -103,40 +96,6 @@ export function CarpoolList() {
     fetchMembersDetailsRidesAndSchedules();
   }, [carpools, api]);
 
-  // Fetch user preferences for next ride calculation
-  useEffect(() => {
-    let mounted = true
-    
-    const fetchUserPreferences = async () => {
-      try {
-        const preferences = await matching.getPreferences();
-        if (!mounted) return
-        
-        // Handle "not configured" response
-        if ('configured' in preferences && preferences.configured === false) {
-          // Preferences not configured, skip
-          return;
-        }
-        // Type guard: preferences is MatchingPreferences at this point
-        const prefs = preferences as import('@/types/matching').MatchingPreferences;
-        setUserPreferences({
-          arrival_time: prefs.arrival_time,
-          commute_days: prefs.commute_days
-        });
-      } catch (error) {
-        if (!mounted) return
-        console.error('Failed to fetch user preferences:', error);
-        setUserPreferences(null);
-      }
-    };
-
-    fetchUserPreferences();
-    
-    return () => {
-      mounted = false
-    }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- Only run once on mount to prevent infinite loop
-
   // Helper to get schedule type label
   const getScheduleTypeLabel = (scheduleType?: string) => {
     if (!scheduleType) return 'One-time';
@@ -151,17 +110,8 @@ export function CarpoolList() {
     return getScheduleTypeLabel(schedule?.schedule_type);
   };
 
-  // Helper to find the next ride based on user preferences
+  // The next ride comes from the carpool's own rides
   const getNextRide = (rides: any[]): string => {
-    // First try to use user preferences to calculate next ride
-    if (userPreferences?.arrival_time && userPreferences?.commute_days) {
-      const nextRide = calculateNextRide(userPreferences.arrival_time, userPreferences.commute_days);
-      if (nextRide) {
-        return formatNextRide(nextRide);
-      }
-    }
-    
-    // Fallback to existing logic if no preferences or calculation fails
     if (!rides || rides.length === 0) return 'N/A';
     const now = new Date();
     // rides should have a start_time field (ISO string)
@@ -179,7 +129,7 @@ export function CarpoolList() {
     if (futureRides.length === 0) return 'N/A';
     const nextRide = futureRides[0];
     const rideTime = parseISO(nextRide.start_time);
-    return format(rideTime, 'MMM d, yyyy h:mm a') + ' PT';
+    return format(rideTime, 'MMM d, yyyy h:mm a');
   };
 
   if (!isLoaded || !user) {

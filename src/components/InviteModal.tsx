@@ -228,9 +228,9 @@ export function InviteModal({ carpoolId, isOpen, onClose }: InviteModalProps) {
               <div className="flex items-start gap-2">
                 <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
                 <div>
-                  <strong>Invite sent successfully!</strong>
+                  <strong>Invite added!</strong>
                   <p className="text-xs text-green-700 mt-1">
-                    The user will receive an email invitation to join your carpool.
+                    They will see it on their dashboard after signing in with this email. We do not send emails yet, so let them know or share the invite link.
                   </p>
                 </div>
               </div>

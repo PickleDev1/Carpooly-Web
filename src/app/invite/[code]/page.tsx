@@ -149,9 +149,8 @@ export default function InvitePage() {
       });
       console.log('[InvitePage] handleJoin: API response status:', res.status);
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        console.error('[InvitePage] handleJoin: Error response:', data);
-        throw new Error(data.message || "Failed to join carpool.");
+        const message = (await res.text()).trim();
+        throw new Error(message || "Failed to join carpool.");
       }
       setJoined(true);
       console.log('[InvitePage] handleJoin: Successfully joined carpool, checking user onboarding status...');

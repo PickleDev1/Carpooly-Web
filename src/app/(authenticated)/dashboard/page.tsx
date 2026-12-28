@@ -89,6 +89,8 @@ function getActivityDetails(activity: Activity) {
 
 export default function Dashboard() {
   const [checkingProfile, setCheckingProfile] = useState(true)
+  const [isMobile, setIsMobile] = useState(false)
+  useEffect(() => setIsMobile(isMobileDevice()), [])
   const [stats, setStats] = useState({
     totalCarpools: 0,
     activeRides: 0,
@@ -452,6 +454,15 @@ export default function Dashboard() {
   // Calculate stats
   useEffect(() => {
     if (carpools && invites && user?.id) {
+      // Counts show right away; miles need another request. An older request that
+      // finishes late must not overwrite newer numbers.
+      let current = true
+      setStats(prev => ({
+        ...prev,
+        totalCarpools: carpools.length,
+        activeRides: activeRides?.length || 0,
+        pendingInvites: invites.length,
+      }))
       const calculateStats = async () => {
         try {
           // Calculate miles saved based on completed rides (same as analytics page)
@@ -533,25 +544,14 @@ export default function Dashboard() {
             console.log('📊 Dashboard: Fallback miles saved from API:', calculatedMilesSaved)
           }
           
-          setStats({
-            totalCarpools: carpools.length,
-            activeRides: activeRides?.length || 0,
-            pendingInvites: invites.length,
-            milesSaved: Math.round(calculatedMilesSaved)
-          })
+          if (current) setStats(prev => ({ ...prev, milesSaved: Math.round(calculatedMilesSaved) }))
         } catch (error) {
           console.error('Error calculating stats:', error)
-          // Fallback to placeholder calculation
-          setStats({
-            totalCarpools: carpools.length,
-            activeRides: activeRides?.length || 0,
-            pendingInvites: invites.length,
-            milesSaved: 0
-          })
         }
       }
       
       calculateStats()
+      return () => { current = false }
     }
   }, [carpools, invites, activeRides, user?.id, api])
 
@@ -612,14 +612,14 @@ export default function Dashboard() {
           <div className="loading-spinner h-12 w-12 mx-auto mb-4"></div>
           <p className="text-lg text-gray-600">Loading your dashboard...</p>
           <p className="text-sm text-gray-500 mt-2">
-            {isMobileDevice() 
+            {isMobile 
               ? "This may take a moment on mobile devices" 
               : "Please wait while we load your data"
             }
           </p>
           
           {/* Manual redirect fallback for mobile users */}
-          {isMobileDevice() && (
+          {isMobile && (
             <div className="mt-6">
               <p className="text-sm text-gray-500 mb-3">
                 Taking too long? You can manually navigate:

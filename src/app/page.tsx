@@ -55,12 +55,11 @@ export default function HomePage() {
   ]
 
   const benefits = [
-    "Save up to 60% on transportation costs",
-    "Reduce your carbon footprint by 50%",
+    "Split gas, tolls and parking",
+    "Cut the number of cars on your route",
     "Build meaningful connections with neighbors",
     "Never worry about parking again",
-    "Flexible scheduling that works for you",
-    "24/7 customer support"
+    "Flexible scheduling that works for you"
   ]
 
   const testimonials = [

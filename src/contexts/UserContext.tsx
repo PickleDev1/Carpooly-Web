@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect } from 'react'
 import { useUser } from '@clerk/nextjs'
+import { usePathname } from 'next/navigation'
 import { useApi } from '@/services/api'
 
 interface UserContextType {
@@ -22,6 +23,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null)
   const { user, isLoaded } = useUser()
   const api = useApi()
+  const pathname = usePathname()
 
   useEffect(() => {
     async function fetchUserUuid() {
@@ -33,6 +35,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       try {
         const userData = await api.getUserMe()
         setUuid(userData.id)
+        setError(null)
       } catch (err) {
         console.error('Error fetching user UUID:', err)
         setError('Failed to load user data')
@@ -41,10 +44,11 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    if (isLoaded) {
+    // A new account only exists after onboarding, so try again on the next page
+    if (isLoaded && !uuid) {
       fetchUserUuid()
     }
-  }, [user, isLoaded, api])
+  }, [user, isLoaded, api, pathname, uuid])
 
   return (
     <UserContext.Provider value={{ uuid, loading, error }}>
