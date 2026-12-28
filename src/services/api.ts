@@ -32,7 +32,6 @@ export const useApi = () => {
       const token = await getToken()
       console.log('🔐 API Service: Token retrieved:', token ? 'Token exists' : 'No token')
       console.log('🔐 API Service: Token length:', token ? token.length : 0)
-      console.log('🔐 API Service: Token preview:', token ? `${token.substring(0, 20)}...` : 'No token')
       
       if (!token) {
         console.log('❌ No authentication token available')
@@ -72,7 +71,6 @@ export const useApi = () => {
           return mockService.getInvites(userId)
         }
         const headers = await getHeaders()
-        console.log('Making request with headers:', headers)
         console.log('Fetching invites for userId:', userId)
         const response = await fetch(`${API_URL}/api/userinvites/${userId}`, { 
           method: 'GET',
@@ -820,7 +818,6 @@ export const useApi = () => {
           return mockService.getActiveRide(userId)
         }
         const headers = await getHeaders()
-        console.log('Making request with headers:', headers)
         console.log('Fetching active rides for userId:', userId)
         
         const response = await fetch(`${API_URL}/api/active-ride/user_${userId}`, { 
@@ -860,7 +857,7 @@ export const useApi = () => {
         
         try {
           const headers = await getHeaders()
-          console.log('Making request to /api/rides/active with headers:', headers)
+          console.log('Making request to /api/rides/active')
           
           const response = await fetch(`${API_URL}/api/rides/active`, { 
             method: 'GET',
