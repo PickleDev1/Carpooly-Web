@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { AddressAutocomplete } from "@/components/AddressAutocomplete"
 import "react-day-picker/dist/style.css"
-import { addDays, addMonths, format } from 'date-fns'
 
 interface CarpoolFormProps {
   userId: string
@@ -42,65 +41,6 @@ export function CarpoolForm({ userId, onSuccess }: CarpoolFormProps) {
     setDestinationLng(location.lng)
   }
 
-  const createRidesForSchedule = async (carpoolId: string, scheduleData: any) => {
-    console.log('Starting ride creation process with data:', {
-      carpoolId,
-      scheduleType: scheduleData.scheduleType,
-      startDate: scheduleData.startDate,
-      endDate: scheduleData.endDate,
-      startTime: scheduleData.startTime,
-      dayOfWeek: scheduleData.dayOfWeek
-    })
-
-    const startDate = new Date(scheduleData.startDate)
-    const endDate = scheduleData.endDate ? new Date(scheduleData.endDate) : addMonths(startDate, 3)
-    
-    console.log('Calculated date range:', {
-      startDate: format(startDate, 'yyyy-MM-dd'),
-      endDate: format(endDate, 'yyyy-MM-dd')
-    })
-
-    let currentDate = startDate
-    const dates: Date[] = []
-
-    while (currentDate <= endDate) {
-      if (scheduleData.scheduleType === 'daily') {
-        dates.push(new Date(currentDate))
-        currentDate = addDays(currentDate, 1)
-      } else if (scheduleData.scheduleType === 'weekly') {
-        const currentDayOfWeek = format(currentDate, 'EEEE').toUpperCase()
-        console.log(`Checking weekly date: ${format(currentDate, 'yyyy-MM-dd')} (${currentDayOfWeek})`)
-        if (currentDayOfWeek === scheduleData.dayOfWeek) {
-          console.log(`Adding weekly date: ${format(currentDate, 'yyyy-MM-dd')}`)
-          dates.push(new Date(currentDate))
-        }
-        currentDate = addDays(currentDate, 1)
-      } else {
-        console.log(`One-time schedule, adding single date: ${format(currentDate, 'yyyy-MM-dd')}`)
-        dates.push(new Date(currentDate))
-        break
-      }
-    }
-
-    console.log(`Generated ${dates.length} dates for ride creation`)
-    console.log('Dates:', dates.map(date => format(date, 'yyyy-MM-dd')))
-
-    for (const date of dates) {
-      try {
-        console.log(`Creating ride for date: ${format(date, 'yyyy-MM-dd')} at time: ${scheduleData.startTime}`)
-        const ride = await api.createCarpoolRide(
-          carpoolId, 
-          format(date, 'yyyy-MM-dd'),
-          scheduleData.startTime
-        )
-        console.log(`Successfully created ride:`, ride)
-      } catch (error) {
-        console.error(`Failed to create ride for date ${format(date, 'yyyy-MM-dd')}:`, error)
-      }
-    }
-    console.log('Finished creating all rides')
-  }
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     console.log('Starting carpool creation process')
@@ -108,6 +48,11 @@ export function CarpoolForm({ userId, onSuccess }: CarpoolFormProps) {
     if (!startDate) {
       console.warn('No start date selected')
       alert('Please select a start date')
+      return
+    }
+
+    if (!destinationAddress) {
+      alert('Please choose a destination from the address suggestions')
       return
     }
 
@@ -144,10 +89,6 @@ export function CarpoolForm({ userId, onSuccess }: CarpoolFormProps) {
       const schedule = await api.createCarpoolSchedule(scheduleData)
       console.log('Schedule created successfully:', schedule)
 
-      console.log('Starting ride creation process')
-      await createRidesForSchedule(newCarpool.id, scheduleData)
-      console.log('All processes completed successfully')
-
       onSuccess()
     } catch (error) {
       console.error('Error in form submission:', error)
@@ -180,6 +121,8 @@ export function CarpoolForm({ userId, onSuccess }: CarpoolFormProps) {
           <Input
             id="seats"
             type="number"
+            min={2}
+            max={8}
             value={seats}
             onChange={(e) => setSeats(e.target.value)}
             required

@@ -918,13 +918,13 @@ export function PotentialMatches({ onStatsUpdate, onNavigateToPreferences, onNav
                       <MapPin className="w-4 h-4" />
                       <span>Near you</span>
                     </div>
-                    {current.driving_distance_miles && (
+                    {!!current.driving_distance_miles && (
                       <div className="flex items-center gap-2 text-sm text-gray-600">
                         <Home className="w-3 h-3" />
                         <span>{current.driving_distance_miles.toFixed(1)} miles away</span>
                       </div>
                     )}
-                    {current.driving_time_minutes && (
+                    {!!current.driving_time_minutes && (
                       <div className="flex items-center gap-2 text-sm text-gray-600">
                         <Clock className="w-3 h-3" />
                         <span>~{Math.round(current.driving_time_minutes)} minutes drive</span>

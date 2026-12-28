@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { useApi } from '@/services/api'
 import { useRouter } from 'next/navigation'
-import { addInviteAcceptedNotification } from '@/components/NotificationPopup'
 import { useToast } from '@/components/ui/toast'
 
 interface InviteActionsProps {
@@ -42,28 +41,9 @@ export function InviteActions({ inviteId, status, carpoolId, currentAvailableSea
       // Update invite status to accepted
       await api.updateInviteStatus(inviteId, 1)
       
-      // Decrement available seats if carpoolId is provided
-      if (carpoolId) {
-        try {
-          await api.decrementCarpoolAvailableSeats(carpoolId)
-          console.log(`Decremented available seats for carpool ${carpoolId}`)
-        } catch (seatsError) {
-          console.error('Error updating available seats:', seatsError)
-          // Don't fail the entire operation if seats update fails
-          // The invite was already accepted
-        }
-      }
+      // The server adds the member and updates the seat count
+      showToast('You joined the carpool!')
 
-      // Notify inviter (if inviterId is available in the invite object)
-      // This is a placeholder; you may need to pass inviterId as a prop or fetch it
-      const inviterId = undefined; // TODO: get inviterId from invite or context
-      const inviteeName = 'You'; // Or get from user context
-      const carpoolName = carpoolId || 'Carpool'; // Or fetch carpool name
-      if (inviterId && typeof addInviteAcceptedNotification === 'function') {
-        addInviteAcceptedNotification(inviterId, inviteeName, carpoolName)
-      }
-      showToast(`${inviteeName} accepted your invite to ${carpoolName}!`)
-      
       onStatusUpdate() // Refresh the list
       router.push('/carpools/list')
     } catch (error) {

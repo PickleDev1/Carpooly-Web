@@ -17,8 +17,7 @@ import { RealTimeUpdates } from '@/components/matching/RealTimeUpdates'
 function MatchingPageContent() {
   const matching = useMatchingService()
   const searchParams = useSearchParams()
-  const tabFromUrl = searchParams.get('tab') || 'matches'
-  const [activeTab, setActiveTab] = useState(tabFromUrl)
+  const [activeTab, setActiveTab] = useState('matches') // the effect below applies ?tab=
 
   const [stats, setStats] = useState<any | null>(null)
   const [headerLoaded, setHeaderLoaded] = useState(false)

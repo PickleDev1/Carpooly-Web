@@ -4,8 +4,14 @@ const isProtectedRoute = createRouteMatcher([
   '/dashboard(.*)',
   '/carpools(.*)',
   '/create-carpool(.*)',
-  '/search(.*)',
-  '/schedule(.*)'
+  '/onboarding(.*)',
+  '/matching(.*)',
+  '/maps(.*)',
+  '/analytics(.*)',
+  '/history(.*)',
+  '/profile(.*)',
+  '/settings(.*)',
+  '/location-settings(.*)'
 ]);
 
 export default clerkMiddleware(async (auth, req) => {

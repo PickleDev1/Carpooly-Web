@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import { useUser, useClerk } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/card';
-import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -66,6 +65,7 @@ export default function SettingsPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [milesSaved, setMilesSaved] = useState(0);
+  const [memberSince, setMemberSince] = useState('');
   
   // Location and privacy state
   // Remove all state, useEffect, and UI related to Location & Privacy (location sharing, home address, reverse geocoding)
@@ -106,36 +106,9 @@ export default function SettingsPage() {
         // setLocationSharingEnabled(locationSettings.location_sharing_enabled || false); // This line is removed
         // Fetch user data to get home address
         const userData = await api.getCurrentUser();
-        console.log('Fetched userData:', userData);
-        // Support both userData.home_latitude and userData.user.home_latitude
-        const u = userData.user || userData;
-        console.log('Extracted user object (u):', u);
-        console.log('u.home_address:', u.home_address);
-        console.log('u.home_latitude:', u.home_latitude, 'type:', typeof u.home_latitude);
-        console.log('u.home_longitude:', u.home_longitude, 'type:', typeof u.home_longitude);
-        // if (u.home_address && u.home_address.trim() !== '') { // This block is removed
-        //   console.log('Using home_address:', u.home_address);
-        //   setHomeAddress(u.home_address);
-        //   setHomeAddressLoading(false);
-        // } else if ( // This block is removed
-        //   u.home_latitude &&
-        //   u.home_longitude &&
-        //   (u.home_latitude.Float64 !== undefined && u.home_latitude.Valid) &&
-        //   (u.home_longitude.Float64 !== undefined && u.home_longitude.Valid)
-        // ) {
-        //   setHomeAddressLoading(true);
-        //   const lat = u.home_latitude.Float64;
-        //   const lng = u.home_longitude.Float64;
-        //   console.log('Attempting reverse geocode for lat/lng:', lat, lng);
-        //   const address = await reverseGeocode(lat, lng);
-        //   console.log('Reverse geocoded address:', address);
-        //   setHomeAddress(address);
-        //   setHomeAddressLoading(false);
-        // } else {
-        //   console.log('No valid home address or lat/lng found.');
-        //   setHomeAddress('');
-        //   setHomeAddressLoading(false);
-        // }
+        if (userData?.created_at) {
+          setMemberSince(new Date(userData.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }));
+        }
       } catch (error) {
         console.error('Error fetching location settings:', error);
         // setHomeAddress(''); // This line is removed
@@ -195,7 +168,7 @@ export default function SettingsPage() {
       router.push('/');
     } catch (error) {
       console.error('Error deleting account:', error);
-      // You might want to show an error toast here
+      alert('Your account could not be deleted. Please try again.');
     } finally {
       setIsDeleting(false);
       setShowDeleteDialog(false);
@@ -219,54 +192,6 @@ export default function SettingsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-8">
           {/* Main Settings */}
           <div className="lg:col-span-2 space-y-4 sm:space-y-6">
-            {/* Notifications Section */}
-            <Card className="p-4 sm:p-6 border-0 shadow-sm bg-white">
-              <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-                <div className="p-1.5 sm:p-2 bg-blue-50 rounded-lg">
-                  <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
-                </div>
-                <div>
-                  <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Notifications</h2>
-                  <p className="text-xs sm:text-sm text-gray-500">Manage how you receive updates and alerts</p>
-                </div>
-              </div>
-              
-              <div className="space-y-3 sm:space-y-4">
-                <div className="flex items-center justify-between p-3 sm:p-4 rounded-lg border border-gray-100 hover:bg-gray-50 transition-colors">
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
-                    <div>
-                      <span className="font-medium text-gray-900 text-sm sm:text-base">Email notifications</span>
-                      <p className="text-xs sm:text-sm text-gray-500">Receive updates via email</p>
-                    </div>
-                  </div>
-                  <Switch defaultChecked />
-                </div>
-                
-                <div className="flex items-center justify-between p-3 sm:p-4 rounded-lg border border-gray-100 hover:bg-gray-50 transition-colors">
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <Smartphone className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
-                    <div>
-                      <span className="font-medium text-gray-900 text-sm sm:text-base">Push notifications</span>
-                      <p className="text-xs sm:text-sm text-gray-500">Get instant alerts on your device</p>
-                    </div>
-                  </div>
-                  <Switch />
-                </div>
-                
-                <div className="flex items-center justify-between p-3 sm:p-4 rounded-lg border border-gray-100 hover:bg-gray-50 transition-colors">
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
-                    <div>
-                      <span className="font-medium text-gray-900 text-sm sm:text-base">Ride reminders</span>
-                      <p className="text-xs sm:text-sm text-gray-500">Get notified before your rides</p>
-                    </div>
-                  </div>
-                  <Switch defaultChecked />
-                </div>
-              </div>
-            </Card>
-
             {/* Account Management Section */}
             <Card className="p-6 border-0 shadow-sm bg-white">
               <div className="flex items-center gap-3 mb-6">
@@ -350,7 +275,7 @@ export default function SettingsPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-600">Member Since</span>
-                  <span className="text-sm font-medium text-gray-900">Jan 2024</span>
+                  <span className="text-sm font-medium text-gray-900">{memberSince}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-600">Miles Saved</span>
@@ -396,7 +321,7 @@ export default function SettingsPage() {
             </div>
             <div className="flex items-center gap-2">
               <div className="w-1.5 h-1.5 bg-red-400 rounded-full"></div>
-              <span>Your account settings and notifications</span>
+              <span>Your account settings</span>
             </div>
           </div>
           
